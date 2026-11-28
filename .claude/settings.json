@@ -1,10 +1,14 @@
 {
   "extraKnownMarketplaces": {
     "seasons-themes": {
-      "source": { "source": "github", "repo": "koliebe25/test" }
+      "source": {
+        "source": "github",
+        "repo": "koliebe25/test"
+      }
     }
   },
   "enabledPlugins": {
-    "seasons@seasons-themes": true
+    "seasons@seasons-themes": true,
+    "usage-bar@seasons-themes": true
   }
 }

@@ -95,6 +95,22 @@ function pick(id: string): Look {
 
 const TOOL = 'mcp__seasons__set_season'
 
+// Stored in place of a look id when the person turns the looks off.
+const OFF = 'off'
+const OFF_WORDS = ['off', 'none', 'default', '끄기', '꺼', '꺼줘', '끔', '해제', '기본']
+
+function isOff(word: string): boolean {
+  return OFF_WORDS.includes(word.trim().toLowerCase())
+}
+
+// Clears the look only on the person's ask, as $.theme.clear clears any mod's theme.
+async function turnOff($: EngineInterface): Promise<string> {
+  await $.store.set(KEY, OFF)
+  await $.theme.clear()
+
+  return '테마를 껐어요. 앱 기본 화면으로 돌아왔어요. 다시 켜려면 /season 눈 처럼 입력하거나 말로 부탁하세요.'
+}
+
 // Saves the choice and paints it; answers what the person is told.
 async function apply($: EngineInterface, id: string): Promise<string> {
   const chosen = pick(id)
@@ -119,19 +135,24 @@ export const register: Register = on => {
         'Switch the look of the Claude app (colors and animated background) when the person asks for a theme in plain words, ' +
         'such as "눈 내리는 테마로 바꿔줘" or "switch to the beach look". Pass the look id: ' +
         Object.entries(LOOKS).map(([id, l]) => `${id} (${l.aliases.join(', ')})`).join('; ') +
-        '. Pass an empty theme to read which look is on and which exist. The choice is remembered for later sessions.',
+        '. Pass "off" to turn the looks off and return to the app\'s own look. ' +
+        'Pass an empty theme to read which look is on and which exist. The choice is remembered for later sessions.',
       inputSchema: {
         type: 'object',
-        properties: { theme: { type: 'string', description: 'A look id or one of its Korean names, e.g. snowfall or 눈' } },
+        properties: { theme: { type: 'string', description: 'A look id or one of its Korean names, e.g. snowfall or 눈, or off' } },
         required: ['theme'],
       },
       isDeferred: false,
     }).catch(error => $.ui.log(`set_season not registered: ${String(error)}`))
     await $.command.register({
       name: 'season',
-      description: 'Switch the look: sakura, summer, autumn, snowfall, christmas, rain, newyear or beach',
+      description: 'Switch the look: sakura, summer, autumn, snowfall, christmas, rain, newyear, beach, or off',
     })
-    const l = pick(currentId(await $.store.get(KEY)))
+    const saved = await $.store.get(KEY)
+    if (saved === OFF) {
+      return next(e)
+    }
+    const l = pick(currentId(saved))
     const unpainted = l.problems.find(line => line.startsWith("Desktop won't paint"))
     if (unpainted !== undefined) {
       $.ui.toast(unpainted)
@@ -145,9 +166,14 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'season' }, async ($, e) => {
-    const current = currentId(await $.store.get(KEY))
+    const saved = await $.store.get(KEY)
+    const current = currentId(saved)
     if (e.args.trim() === '') {
-      return { text: `테마 목록 (지금: ${pick(current).label})\n${list(current)}` }
+      const now = saved === OFF ? '꺼짐' : pick(current).label
+      return { text: `테마 목록 (지금: ${now})\n${list(saved === OFF ? OFF : current)}\n  끄기  (/season 끄기)` }
+    }
+    if (isOff(e.args)) {
+      return { text: await turnOff($) }
     }
     const id = find(e.args)
     if (id === undefined) {
@@ -162,9 +188,13 @@ export const register: Register = on => {
     // The tool's own arguments sit beside the envelope keys on the event.
     const theme = (e as { theme?: unknown }).theme
     const asked = typeof theme === 'string' ? theme : ''
-    const current = currentId(await $.store.get(KEY))
+    const saved = await $.store.get(KEY)
     if (asked.trim() === '') {
-      return { result: `Current look: ${current}. Available: ${Object.keys(LOOKS).join(', ')}.` }
+      const now = saved === OFF ? 'off' : currentId(saved)
+      return { result: `Current look: ${now}. Available: ${Object.keys(LOOKS).join(', ')}, or off.` }
+    }
+    if (isOff(asked)) {
+      return { result: await turnOff($) }
     }
     const id = find(asked)
     if (id === undefined) {

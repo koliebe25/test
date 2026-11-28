@@ -53,6 +53,9 @@ export const SNOWFALL =
 .snow { fill: #ffffff; }
 .far { opacity: 0.55; } .mid { opacity: 0.75; } .near { opacity: 0.95; }
 ${FALL}
+.far { animation-duration: 26s; } .mid { animation-duration: 17s; } .near { animation-duration: 11s; }
+.sway { animation: gust 3.5s ease-in-out infinite alternate; }
+@keyframes gust { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
 @media (prefers-color-scheme: dark) {
   .sky0 { stop-color: #070d18; } .sky1 { stop-color: #18284a; }
   .hill1 { fill: #2a3a58; } .hill2 { fill: #1e2c47; }
@@ -60,7 +63,7 @@ ${FALL}
 }`) +
   SKY +
   HILLS +
-  `<g class="snow">${flakes('far', 240, 1.2, 2.2, 7)}${flakes('mid', 150, 2.2, 3.6, 31)}${flakes('near', 80, 3.6, 5.6, 97)}</g></svg>`
+  `<g class="snow">${flakes('far', 420, 1.2, 2.2, 7)}${flakes('mid', 260, 2.2, 3.6, 31)}${flakes('near', 140, 3.6, 5.6, 97)}</g></svg>`
 
 /* christmas */
 

@@ -372,3 +372,205 @@ ${FALL}
   `<svg x="0" y="0" width="1600" height="1000" viewBox="0 0 1500 950" preserveAspectRatio="xMinYMin meet">${MAPLE}</svg>` +
   `<svg x="0" y="0" width="1600" height="1000" viewBox="0 0 1500 950" preserveAspectRatio="xMaxYMin meet"><g transform="translate(1500 0) scale(-1 1)">${MAPLE}</g></svg>` +
   `<g class="falling">${leaves('far', 40, 0.8, 3)}${leaves('mid', 28, 1.1, 17)}${leaves('near', 16, 1.5, 41)}</g></svg>`
+
+/* rain: streaks under drifting clouds, rings spreading on the wet ground */
+
+function streaks(name: string, count: number, len: number, seed: number): string {
+  const r = rand(seed)
+  let out = ''
+  for (let i = 0; i < count; i++) {
+    const x = Math.round(r() * 1700)
+    const y = Math.round(r() * 1000)
+    out += `<path d="M${x} ${y} l-${Math.round(len * 0.2)} ${len}"/>`
+  }
+  return `<g class="${name}">${out}<g transform="translate(0 -1000)">${out}</g></g>`
+}
+
+function ripples(seed: number): string {
+  const r = rand(seed)
+  let out = ''
+  for (let i = 0; i < 26; i++) {
+    const x = Math.round(r() * 1600)
+    const y = Math.round(915 + r() * 75)
+    const w = Math.round(20 + r() * 26)
+    out += `<ellipse class="ring q${1 + (i % 4)}" cx="${x}" cy="${y}" rx="${w}" ry="${Math.round(w * 0.28)}"/>`
+  }
+  return out
+}
+
+function clouds(seed: number): string {
+  const r = rand(seed)
+  let out = ''
+  for (let i = 0; i < 9; i++) {
+    const x = Math.round(i * 190 - 60 + r() * 60)
+    const y = Math.round(20 + r() * 70)
+    out += `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="40" rx="150" ry="55"/><ellipse cx="90" cy="20" rx="110" ry="60"/><ellipse cx="-80" cy="30" rx="100" ry="45"/></g>`
+  }
+  return out
+}
+
+export const RAIN =
+  open(`
+.sky0 { stop-color: #8e9cab; } .sky1 { stop-color: #d5dce3; }
+.cloud { fill: #6f7c8b; opacity: 0.55; animation: drift 80s ease-in-out infinite alternate; }
+.cloud2 { fill: #7f8c9a; opacity: 0.5; animation: drift 110s ease-in-out infinite alternate-reverse; }
+@keyframes drift { from { transform: translateX(-60px); } to { transform: translateX(60px); } }
+.hill1 { fill: #7d8b84; } .hill2 { fill: #93a099; }
+.ground { fill: #5f6c70; }
+.rain path { stroke: #ffffff; stroke-linecap: round; fill: none; }
+.rfar { stroke-width: 1; opacity: 0.25; animation: pour 2.6s linear infinite; }
+.rmid { stroke-width: 1.4; opacity: 0.32; animation: pour 1.9s linear infinite; }
+.rnear { stroke-width: 1.8; opacity: 0.4; animation: pour 1.3s linear infinite; }
+@keyframes pour { from { transform: translate(0, 0); } to { transform: translate(-200px, 1000px); } }
+.ring { fill: none; stroke: #e8eef3; stroke-width: 1.5; opacity: 0.5; transform-box: fill-box; transform-origin: center; animation: ripple 3.2s ease-out infinite; }
+.q2 { animation-delay: -0.8s; } .q3 { animation-delay: -1.6s; } .q4 { animation-delay: -2.4s; }
+@keyframes ripple { from { transform: scale(0.15); opacity: 0.7; } to { transform: scale(1); opacity: 0; } }
+@media (prefers-color-scheme: dark) {
+  .sky0 { stop-color: #0b1016; } .sky1 { stop-color: #1e2833; }
+  .cloud { fill: #2a3542; } .cloud2 { fill: #222c38; }
+  .hill1 { fill: #18211f; } .hill2 { fill: #1d2826; }
+  .ground { fill: #121a1d; }
+  .rain path { stroke: #b9c9d8; }
+  .ring { stroke: #8fa3b5; }
+}`) +
+  SKY +
+  `<g class="cloud2">${clouds(61)}</g><g class="cloud">${clouds(7)}</g>` +
+  HILLS +
+  '<rect class="ground" x="0" y="905" width="1600" height="95"/>' +
+  ripples(37) +
+  `<g class="rain">${streaks('rfar', 140, 18, 3)}${streaks('rmid', 90, 28, 17)}${streaks('rnear', 45, 40, 41)}</g></svg>`
+
+/* new year: fireworks opening slowly over a city skyline */
+
+function burst(x: number, y: number, radius: number, color: string, slot: number): string {
+  let rays = ''
+  for (let a = 0; a < 360; a += 20) {
+    rays += `<g transform="rotate(${a})"><path class="trail" d="M${Math.round(radius * 0.35)} 0 H${Math.round(radius * 0.85)}"/><circle cx="${radius}" cy="0" r="3.2"/></g>`
+  }
+  return `<g transform="translate(${x} ${y})"><g class="burst ${color} k${slot}">${rays}<circle r="5"/></g></g>`
+}
+
+function skyline(seed: number): string {
+  const r = rand(seed)
+  let out = ''
+  let x = 0
+  while (x < 1600) {
+    const w = Math.round(40 + r() * 70)
+    const h = Math.round(60 + r() * 170)
+    out += `<rect class="tower" x="${x}" y="${1000 - 90 - h}" width="${w}" height="${h + 90}"/>`
+    for (let wy = 1000 - 90 - h + 14; wy < 960; wy += 22) {
+      for (let wx = x + 8; wx < x + w - 10; wx += 16) {
+        if (r() < 0.35) {
+          out += `<rect class="win" x="${wx}" y="${wy}" width="6" height="9"/>`
+        }
+      }
+    }
+    x += w + Math.round(r() * 8)
+  }
+  return out
+}
+
+export const NEWYEAR =
+  open(`
+.sky0 { stop-color: #2c3566; } .sky1 { stop-color: #d98a7a; }
+.starfield { fill: #ffffff; opacity: 0.35; }
+.tower { fill: #262a40; } .win { fill: #ffd98a; opacity: 0.75; }
+.burst { animation: open 8s ease-out infinite; transform-box: view-box; }
+.trail { stroke-width: 2; stroke-linecap: round; fill: none; opacity: 0.6; }
+.gold { fill: #ffd34d; stroke: #ffd34d; } .rose { fill: #ff7aa8; stroke: #ff7aa8; }
+.mint { fill: #7af0c8; stroke: #7af0c8; } .sky { fill: #8ec5ff; stroke: #8ec5ff; } .violet { fill: #c59bff; stroke: #c59bff; }
+.k1 { animation-delay: -1s; } .k2 { animation-delay: -2.6s; } .k3 { animation-delay: -4.1s; }
+.k4 { animation-delay: -5.5s; } .k5 { animation-delay: -6.8s; } .k6 { animation-delay: -3.3s; } .k7 { animation-delay: -7.4s; }
+@keyframes open {
+  0% { transform: scale(0.05); opacity: 0; }
+  6% { opacity: 1; }
+  55% { transform: scale(1) translateY(0); opacity: 0.95; }
+  100% { transform: scale(1.08) translateY(18px); opacity: 0; }
+}
+@media (prefers-color-scheme: dark) {
+  .sky0 { stop-color: #04060f; } .sky1 { stop-color: #1b1f45; }
+  .starfield { opacity: 0.75; }
+  .tower { fill: #0b0d1a; } .win { fill: #ffcf6a; opacity: 0.6; }
+}`) +
+  SKY +
+  `<g class="starfield">${stars()}</g>` +
+  burst(260, 260, 90, 'gold', 1) +
+  burst(560, 160, 70, 'rose', 2) +
+  burst(1340, 230, 100, 'mint', 3) +
+  burst(1080, 130, 65, 'sky', 4) +
+  burst(820, 330, 80, 'violet', 5) +
+  burst(140, 520, 60, 'rose', 6) +
+  burst(1480, 500, 70, 'gold', 7) +
+  skyline(71) +
+  '</svg>'
+
+/* beach: waves rolling in under a sun by day and a moon by night */
+
+function wave(y: number, amp: number, len: number): string {
+  let d = `M0 ${y}`
+  for (let x = 0; x < 3200; x += len) {
+    d += ` q ${len / 4} ${-amp} ${len / 2} 0 t ${len / 2} 0`
+  }
+  return `${d} V1000 H0 Z`
+}
+
+const PALM =
+  '<path class="trunkp" d="M120 340 C 118 260 126 180 150 110" stroke-width="14" fill="none"/>' +
+  '<g class="frond">' +
+  '<path d="M150 110 C 110 80 60 90 20 130 C 70 100 110 105 150 112 Z"/>' +
+  '<path d="M150 110 C 120 60 80 40 40 40 C 90 60 120 80 150 112 Z"/>' +
+  '<path d="M150 110 C 170 60 210 40 260 50 C 220 65 180 85 152 112 Z"/>' +
+  '<path d="M150 110 C 200 90 250 110 280 150 C 240 125 190 115 152 114 Z"/>' +
+  '<path d="M150 110 C 150 60 160 30 190 10 C 170 45 162 80 152 112 Z"/>' +
+  '</g>'
+
+function gulls(): string {
+  const one = (x: number, y: number, s: number): string =>
+    `<path transform="translate(${x} ${y}) scale(${s})" d="M0 0 Q 9 -9 18 0 Q 27 -9 36 0"/>`
+  return `<g class="gulls">${one(300, 210, 1)}${one(350, 240, 0.8)}${one(420, 190, 0.9)}</g>`
+}
+
+export const BEACH =
+  open(`
+.sky0 { stop-color: #7ec4e8; } .sky1 { stop-color: #e6f4f8; }
+.starfield { fill: #ffffff; opacity: 0; }
+.orb { fill: #fff2b0; } .glow { fill: #fffbe6; opacity: 0.35; }
+.sea0 { stop-color: #2f9bc1; } .sea1 { stop-color: #7fd0dc; }
+.w1 { fill: #3aa6c8; opacity: 0.7; animation: roll 34s linear infinite; }
+.w2 { fill: #5cbcd3; opacity: 0.7; animation: roll 24s linear infinite reverse; }
+.w3 { fill: #8fd6df; opacity: 0.8; animation: roll 16s linear infinite; }
+@keyframes roll { from { transform: translateX(0); } to { transform: translateX(-1600px); } }
+.sand { fill: #f0dcb2; } .foam { fill: #ffffff; opacity: 0.75; animation: tide 7s ease-in-out infinite alternate; }
+@keyframes tide { from { transform: translateY(6px); } to { transform: translateY(-8px); } }
+.shine { fill: #ffffff; opacity: 0.35; animation: twinkle 4s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: 0.15; } to { opacity: 0.45; } }
+.trunkp { stroke: #7a5634; stroke-linecap: round; } .frond path { fill: #3f7d4a; }
+.frond { transform-box: fill-box; transform-origin: 30% 80%; animation: breeze 6s ease-in-out infinite alternate; }
+@keyframes breeze { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg); } }
+.gulls path { fill: none; stroke: #33475a; stroke-width: 2.5; stroke-linecap: round; }
+.gulls { animation: glide 70s linear infinite; }
+@keyframes glide { from { transform: translate(-500px, 40px); } to { transform: translate(1700px, -30px); } }
+@media (prefers-color-scheme: dark) {
+  .sky0 { stop-color: #050a18; } .sky1 { stop-color: #1a2c4a; }
+  .orb { fill: #f1ecd8; } .glow { fill: #f1ecd8; opacity: 0.12; }
+  .sea0 { stop-color: #0a1a30; } .sea1 { stop-color: #16324c; }
+  .w1 { fill: #12294a; } .w2 { fill: #193556; } .w3 { fill: #20406a; }
+  .sand { fill: #3a3326; } .foam { opacity: 0.35; }
+  .trunkp { stroke: #1a130c; } .frond path { fill: #0d1a14; }
+  .gulls path { stroke: #8aa0b8; }
+  .starfield { opacity: 0.6; }
+}`) +
+  SKY +
+  '<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sea0"/><stop offset="1" class="sea1"/></linearGradient></defs>' +
+  `<g class="starfield">${stars()}</g>` +
+  '<circle class="glow" cx="1250" cy="230" r="120"/><circle class="orb" cx="1250" cy="230" r="62"/>' +
+  gulls() +
+  '<rect x="0" y="600" width="1600" height="400" fill="url(#sea)"/>' +
+  '<g class="shine"><rect x="1225" y="620" width="50" height="5" rx="2"/><rect x="1200" y="650" width="100" height="5" rx="2"/><rect x="1215" y="685" width="70" height="5" rx="2"/><rect x="1190" y="720" width="120" height="5" rx="2"/></g>' +
+  `<path class="w1" d="${wave(640, 10, 200)}"/>` +
+  `<path class="w2" d="${wave(700, 14, 260)}"/>` +
+  `<path class="w3" d="${wave(770, 16, 320)}"/>` +
+  '<path class="foam" d="M0 850 C 200 830 400 860 600 840 C 800 822 1000 856 1200 838 C 1400 822 1500 846 1600 836 V 870 H0 Z"/>' +
+  '<path class="sand" d="M0 862 C 300 845 600 870 900 852 C 1200 836 1420 862 1600 850 V1000 H0 Z"/>' +
+  `<svg x="0" y="420" width="1600" height="560" viewBox="0 0 300 350" preserveAspectRatio="xMinYMax meet">${PALM}</svg>` +
+  '</svg>'

@@ -1,7 +1,7 @@
 import type { Register, ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
-import { AUTUMN, CHRISTMAS, SAKURA, SNOWFALL, SUMMER } from './scenes'
+import { AUTUMN, BEACH, CHRISTMAS, NEWYEAR, RAIN, SAKURA, SNOWFALL, SUMMER } from './scenes'
 
 type Look = { label: string; scene: string; svg: string; alt: string; aliases: string[]; set: ThemeSetArgs; problems: string[] }
 
@@ -56,6 +56,24 @@ const LOOKS: Record<string, Look> = {
     light: { gray: { anchors: { 'surface-0': '#f3e8d8', 'surface-1': '#f7efe3', 'surface-2': '#fbf6ee', 'text-primary': '#2b1f16', 'text-secondary': '#53433a', 'text-muted': '#6a5a4e' } } },
     dark: { gray: { anchors: { 'surface-0': '#1a120d', 'surface-1': '#221812', 'surface-2': '#291d16', 'surface-3': '#2e2119', 'text-primary': '#f6ece2', 'text-secondary': '#d6c7b8', 'text-muted': '#b2a291' } } },
   }),
+  rain: look('rain', '🌧️ 비 오는 날', ['비', '장마', 'rainy'], RAIN, 'Rain falling under slow grey clouds, rings spreading on wet ground', {
+    label: 'Rainy day',
+    roles: { accent: '#3f7aa8', danger: '#b3423a', success: '#3f8a6a', warning: '#a8781e', pro: '#6e5ab0' },
+    light: { gray: { anchors: { 'surface-0': '#e4e8ec', 'surface-1': '#ebeef1', 'surface-2': '#f3f5f7', 'text-primary': '#1a222b', 'text-secondary': '#3e4853', 'text-muted': '#56606b' } } },
+    dark: { gray: { anchors: { 'surface-0': '#11161c', 'surface-1': '#171e26', 'surface-2': '#1c242d', 'surface-3': '#202933', 'text-primary': '#edf1f5', 'text-secondary': '#c6ced7', 'text-muted': '#a0aab5' } } },
+  }),
+  newyear: look('newyear', '🎆 새해 불꽃놀이', ['새해', '불꽃', '불꽃놀이', 'fireworks', 'new year'], NEWYEAR, 'Fireworks opening slowly above a lit city skyline', {
+    label: 'New year fireworks',
+    roles: { accent: '#5a5fc8', danger: '#c03a4a', success: '#2f8a6a', warning: '#c0901e', pro: '#9a4fc0' },
+    light: { gray: { anchors: { 'surface-0': '#ebe8f2', 'surface-1': '#f1eff6', 'surface-2': '#f7f6fa', 'text-primary': '#1d1a2e', 'text-secondary': '#423e57', 'text-muted': '#5a556e' } } },
+    dark: { gray: { anchors: { 'surface-0': '#0c0d1c', 'surface-1': '#121426', 'surface-2': '#171a2e', 'surface-3': '#1b1e34', 'text-primary': '#f1f0fa', 'text-secondary': '#cbc9e0', 'text-muted': '#a4a2bd' } } },
+  }),
+  beach: look('beach', '🏖️ 바닷가', ['바다', '해변', '바닷가', 'sea', 'ocean'], BEACH, 'Waves rolling onto a sandy beach beside a palm tree', {
+    label: 'Beach',
+    roles: { accent: '#1f86a8', danger: '#b8423a', success: '#3f8a5a', warning: '#b8801e', pro: '#6e5ab0' },
+    light: { gray: { anchors: { 'surface-0': '#e9eeec', 'surface-1': '#eff3f1', 'surface-2': '#f6f9f8', 'text-primary': '#14262b', 'text-secondary': '#384b50', 'text-muted': '#506367' } } },
+    dark: { gray: { anchors: { 'surface-0': '#0a1420', 'surface-1': '#0f1b29', 'surface-2': '#132131', 'surface-3': '#172637', 'text-primary': '#ebf3f8', 'text-secondary': '#c3d1db', 'text-muted': '#9dafbc' } } },
+  }),
 }
 
 const DEFAULT = 'christmas'
@@ -85,7 +103,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'season',
-      description: 'Switch the seasonal look: sakura, summer, autumn, snowfall or christmas',
+      description: 'Switch the look: sakura, summer, autumn, snowfall, christmas, rain, newyear or beach',
     })
     const l = pick(currentId(await $.store.get(KEY)))
     const unpainted = l.problems.find(line => line.startsWith("Desktop won't paint"))

@@ -1,4 +1,4 @@
-import type { Register, ThemeSetArgs } from 'claude-code'
+import type { EngineInterface, Register, ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
 import { AUTUMN, BEACH, CHRISTMAS, NEWYEAR, RAIN, SAKURA, SNOWFALL, SUMMER } from './scenes'
@@ -93,6 +93,17 @@ function pick(id: string): Look {
   return LOOKS[id] ?? (LOOKS[DEFAULT] as Look)
 }
 
+const TOOL = 'mcp__seasons__set_season'
+
+// Saves the choice and paints it; answers what the person is told.
+async function apply($: EngineInterface, id: string): Promise<string> {
+  const chosen = pick(id)
+  await $.store.set(KEY, id)
+  const set = await $.theme.set(chosen.set)
+
+  return set.isDrawn ? `${chosen.label} 테마로 바꿨어요.` : `${chosen.label}로 저장했어요. 이 화면은 테마를 그리지 않아요: ${set.reason}`
+}
+
 function list(current: string): string {
   return Object.entries(LOOKS)
     .map(([id, l]) => `${id === current ? '▶' : ' '} ${l.label}  (/season ${id})`)
@@ -101,6 +112,21 @@ function list(current: string): string {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    // A refused tool must not stop the /season command or the look below.
+    await $.tool.register({
+      name: 'set_season',
+      description:
+        'Switch the look of the Claude app (colors and animated background) when the person asks for a theme in plain words, ' +
+        'such as "눈 내리는 테마로 바꿔줘" or "switch to the beach look". Pass the look id: ' +
+        Object.entries(LOOKS).map(([id, l]) => `${id} (${l.aliases.join(', ')})`).join('; ') +
+        '. Pass an empty theme to read which look is on and which exist. The choice is remembered for later sessions.',
+      inputSchema: {
+        type: 'object',
+        properties: { theme: { type: 'string', description: 'A look id or one of its Korean names, e.g. snowfall or 눈' } },
+        required: ['theme'],
+      },
+      isDeferred: false,
+    }).catch(error => $.ui.log(`set_season not registered: ${String(error)}`))
     await $.command.register({
       name: 'season',
       description: 'Switch the look: sakura, summer, autumn, snowfall, christmas, rain, newyear or beach',
@@ -127,11 +153,25 @@ export const register: Register = on => {
     if (id === undefined) {
       return { text: `'${e.args.trim()}' 테마는 없어요.\n${list(current)}` }
     }
-    await $.store.set(KEY, id)
-    const chosen = pick(id)
-    const set = await $.theme.set(chosen.set)
 
-    return { text: set.isDrawn ? `${chosen.label} 테마로 바꿨어요.` : `${chosen.label}로 저장했어요. 이 화면은 테마를 그리지 않아요: ${set.reason}` }
+    return { text: await apply($, id) }
+  })
+
+  // Lets the person ask in plain words ("눈 오는 테마로 바꿔줘") and Claude switch for them.
+  on('tool.run', { tool: TOOL }, async ($, e) => {
+    // The tool's own arguments sit beside the envelope keys on the event.
+    const theme = (e as { theme?: unknown }).theme
+    const asked = typeof theme === 'string' ? theme : ''
+    const current = currentId(await $.store.get(KEY))
+    if (asked.trim() === '') {
+      return { result: `Current look: ${current}. Available: ${Object.keys(LOOKS).join(', ')}.` }
+    }
+    const id = find(asked)
+    if (id === undefined) {
+      return { result: `No look named '${asked}'. Available: ${Object.keys(LOOKS).join(', ')}.` }
+    }
+
+    return { result: await apply($, id) }
   })
 
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {

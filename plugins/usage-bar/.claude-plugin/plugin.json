@@ -1,0 +1,1 @@
+{ "name": "usage-bar", "version": "0.1.0", "description": "A line above the prompt with context fill, tokens, estimated cost, tool calls and plan limits.", "types": "./types/index.d.ts" }

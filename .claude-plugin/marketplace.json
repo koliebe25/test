@@ -1,5 +1,16 @@
 {
   "name": "seasons-themes",
-  "owner": { "name": "koliebe25" },
-  "plugins": [{ "name": "seasons", "source": "./" }]
+  "owner": {
+    "name": "koliebe25"
+  },
+  "plugins": [
+    {
+      "name": "seasons",
+      "source": "./"
+    },
+    {
+      "name": "usage-bar",
+      "source": "./plugins/usage-bar"
+    }
+  ]
 }

@@ -1,0 +1,5 @@
+{
+  "name": "seasons-themes",
+  "owner": { "name": "koliebe25" },
+  "plugins": [{ "name": "seasons", "source": "./" }]
+}

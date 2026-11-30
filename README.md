@@ -20,13 +20,15 @@ Claude 데스크톱 앱과 모바일 앱의 화면을 계절과 날씨 분위기
 
 ## 설치
 
-터미널에서 Claude Code를 열고 프롬프트에 아래 줄을 입력하세요.
+터미널에서 Claude Code를 열고 프롬프트에 아래 두 줄을 한 줄씩 입력하세요.
 
 ```
-/plugin install seasons --marketplace koliebe25/test
+/plugin marketplace add koliebe25/test
+/plugin install seasons@seasons-themes
 ```
 
-마켓플레이스를 추가할지 물으면 `y`를 누르고, 설치 범위(scope)를 고르세요.
+- 첫째 줄은 이 저장소를 마켓플레이스로 등록해요. 마켓플레이스 이름은 `seasons-themes`예요.
+- 둘째 줄은 그 마켓플레이스에서 `seasons`를 설치해요. 설치 범위(scope)를 물으면 골라 주세요.
 
 수업에서 나눠 줄 단계별 안내는 [설치 안내](docs/install-guide.md)에 있어요.
 
@@ -58,5 +60,8 @@ Claude 데스크톱 앱과 모바일 앱의 화면을 계절과 날씨 분위기
 ## 설치
 
 ```
-/plugin install usage-bar --marketplace koliebe25/test
+/plugin marketplace add koliebe25/test
+/plugin install usage-bar@seasons-themes
 ```
+
+seasons를 이미 설치했다면 마켓플레이스가 등록되어 있으니 둘째 줄만 입력하면 돼요.

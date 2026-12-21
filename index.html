@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>링크 모음 허브</title>
+<meta name="description" content="생성형 AI 강의에서 만든 웹 결과물을 한곳에 모은 링크 허브">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f4ee;
+    --card: #ffffff;
+    --text: #1f1c18;
+    --muted: #6b645a;
+    --line: #e6e0d5;
+    --accent: #d2553a;
+    --chip: #efe9de;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17150f; --card: #221f19; --text: #f1ece3; --muted: #a49c8f;
+      --line: #36312a; --accent: #f07a5c; --chip: #2d2922; --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17150f; --card: #221f19; --text: #f1ece3; --muted: #a49c8f;
+    --line: #36312a; --accent: #f07a5c; --chip: #2d2922; --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Noto Sans KR", system-ui, sans-serif; line-height: 1.6;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 16px 64px; }
+  header h1 { font-size: clamp(28px, 6vw, 44px); font-weight: 900; margin: 0 0 8px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 24px; align-items: center; }
+  .chip {
+    border: 1px solid var(--line); background: var(--chip); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .search {
+    flex: 1 1 200px; min-width: 0; padding: 9px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px;
+  }
+  section { margin-top: 32px; }
+  section h2 { font-size: 18px; margin: 0 0 12px; display: flex; gap: 8px; align-items: baseline; }
+  section h2 small { color: var(--muted); font-weight: 400; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  a.card {
+    display: flex; flex-direction: column; gap: 6px; padding: 18px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    color: inherit; text-decoration: none; box-shadow: var(--shadow);
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  a.card:hover, a.card:focus-visible { transform: translateY(-2px); border-color: var(--accent); outline: none; }
+  .card .emoji { font-size: 28px; line-height: 1; }
+  .card strong { font-size: 16px; }
+  .card span.desc { color: var(--muted); font-size: 14px; }
+  .card .host { margin-top: auto; padding-top: 8px; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+  .empty { color: var(--muted); padding: 24px 0; }
+  footer { margin-top: 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+  @media (prefers-reduced-motion: reduce) { a.card { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🔗 링크 모음 허브</h1>
+    <p>생성형 AI로 만든 웹 결과물을 한곳에 모았어요. 카드를 누르면 새 탭에서 열려요.</p>
+  </header>
+
+  <div class="tools" role="toolbar" aria-label="분류 고르기">
+    <div id="chips" style="display:contents"></div>
+    <input id="q" class="search" type="search" placeholder="이름으로 찾기" aria-label="이름으로 찾기">
+  </div>
+
+  <main id="list"></main>
+
+  <footer>
+    링크를 고치려면 이 저장소의 <code>index.html</code>에서 <code>LINKS</code> 목록만 바꾸면 돼요.
+  </footer>
+</div>
+
+<script>
+// ✏️ 링크는 여기만 고치면 돼요. cat은 아래 CATS 중 하나예요.
+const CATS = [
+  { id: "edu",     name: "강의·교육", emoji: "🎓" },
+  { id: "english", name: "영어 학습", emoji: "🗣️" },
+  { id: "fashion", name: "패션·룩북", emoji: "👗" },
+  { id: "lab",     name: "실험·기타", emoji: "🧪" },
+];
+
+const GH = "https://koliebe25.github.io/";
+const LINKS = [
+  { cat: "edu", emoji: "🧑‍🏫", title: "AI 활용 강사 모의 수업", desc: "AI 활용 강사 수업 시연 페이지", url: GH + "ai-hwal-yong-instructor-mock/" },
+  { cat: "edu", emoji: "❓", title: "AI 퀴즈", desc: "생성형 AI 기초 퀴즈", url: GH + "ai_quiz01/" },
+  { cat: "edu", emoji: "🔬", title: "과학 시뮬레이션", desc: "브라우저에서 돌아가는 과학 실험", url: GH + "science-simulation/" },
+  { cat: "edu", emoji: "📡", title: "AIoT", desc: "AI + 사물인터넷 수업 자료", url: GH + "aiot/" },
+  { cat: "edu", emoji: "🤖", title: "생성형 AI 한국어판", desc: "생성형 AI 도구 소개", url: "https://open-generative-ai-ko.vercel.app/", badge: "Vercel" },
+  { cat: "edu", emoji: "❄️", title: "계절 테마 카드뉴스", desc: "seasons mod 설치 안내 카드뉴스", url: "cardnews/seasons-cardnews.html", badge: "이 저장소" },
+
+  { cat: "english", emoji: "🎧", title: "섀도잉 영어", desc: "따라 말하며 익히는 영어", url: GH + "shadow-english/" },
+  { cat: "english", emoji: "🗣️", title: "섀도잉 연습", desc: "섀도잉 연습 앱", url: "https://shadowing-azure.vercel.app/", badge: "Vercel" },
+
+  { cat: "fashion", emoji: "📸", title: "룩북 2026", desc: "2026 시즌 룩북", url: GH + "lookbook26/" },
+  { cat: "fashion", emoji: "🌤️", title: "하루 장면 룩북", desc: "하루의 장면별 스타일 룩북", url: GH + "haru-scenes-lookbook/" },
+  { cat: "fashion", emoji: "🔄", title: "룩북 360", desc: "돌려 보는 360도 룩북", url: "https://lookbook360.vercel.app/", badge: "Vercel" },
+  { cat: "fashion", emoji: "🧩", title: "착장 분해", desc: "코디를 아이템별로 나눠 보기", url: "https://outfit-decompose.vercel.app/", badge: "Vercel" },
+
+  { cat: "lab", emoji: "🐠", title: "바닷속 마을", desc: "바닷속 마을 일러스트 페이지", url: GH + "underwater-village/" },
+  { cat: "lab", emoji: "☕", title: "rest_01", desc: "연습 프로젝트", url: GH + "rest_01/" },
+  { cat: "lab", emoji: "💻", title: "code01_test", desc: "첫 코드 연습", url: GH + "code01_test/" },
+  { cat: "lab", emoji: "🎬", title: "youtube-down", desc: "유튜브 관련 도구 연습", url: GH + "youtube-down/" },
+];
+
+const chipsEl = document.getElementById("chips");
+const listEl = document.getElementById("list");
+const qEl = document.getElementById("q");
+let current = "all";
+
+function hostOf(url) {
+  try { return new URL(url, location.href).host + new URL(url, location.href).pathname.replace(/\/$/, ""); }
+  catch { return url; }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderChips() {
+  const all = [{ id: "all", name: "전체", emoji: "✨" }, ...CATS];
+  chipsEl.innerHTML = all.map(c =>
+    `<button class="chip" data-cat="${c.id}" aria-pressed="${c.id === current}">${c.emoji} ${c.name}</button>`
+  ).join("");
+}
+
+function render() {
+  const q = qEl.value.trim().toLowerCase();
+  const match = l => !q || (l.title + " " + l.desc + " " + l.url).toLowerCase().includes(q);
+  const cats = current === "all" ? CATS : CATS.filter(c => c.id === current);
+  let html = "";
+  for (const c of cats) {
+    const items = LINKS.filter(l => l.cat === c.id && match(l));
+    if (!items.length) continue;
+    html += `<section><h2>${c.emoji} ${c.name} <small>${items.length}개</small></h2><div class="grid">` +
+      items.map(l => `
+        <a class="card" href="${esc(l.url)}" target="_blank" rel="noopener">
+          <span class="emoji" aria-hidden="true">${l.emoji}</span>
+          <strong>${esc(l.title)}${l.badge ? `<span class="badge">${esc(l.badge)}</span>` : ""}</strong>
+          <span class="desc">${esc(l.desc)}</span>
+          <span class="host">${esc(hostOf(l.url))}</span>
+        </a>`).join("") +
+      `</div></section>`;
+  }
+  listEl.innerHTML = html || `<p class="empty">찾는 링크가 없어요.</p>`;
+}
+
+chipsEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-cat]");
+  if (!b) return;
+  current = b.dataset.cat;
+  renderChips(); render();
+});
+qEl.addEventListener("input", render);
+renderChips(); render();
+</script>
+</body>
+</html>
